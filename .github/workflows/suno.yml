@@ -1,18 +1,28 @@
-name: Suno Automation
+name: Suno Automation CI
 
+# Actual song generation must run locally (it drives your own logged-in
+# Chrome session — see README.md). This workflow just sanity-checks that
+# the CLI installs cleanly.
 on:
   push:
     branches:
       - main
+  pull_request:
 
 jobs:
-  generate-music:
+  install-check:
     runs-on: ubuntu-latest
     steps:
     - name: Checkout code
-      uses: actions/checkout@v2
+      uses: actions/checkout@v4
 
-    - name: Run automation script
-      run: |
-        echo "Starting Suno generation pipeline"
-        # Add your custom API script or command here to interact with Suno
+    - name: Set up Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: "20"
+
+    - name: Install dependencies
+      run: npm install
+
+    - name: Verify CLI loads
+      run: node src/cli.js --help
