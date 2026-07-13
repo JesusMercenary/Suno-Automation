@@ -1,0 +1,25 @@
+{
+  "name": "suno-automation",
+  "version": "1.0.0",
+  "description": "Local browser automation for generating and downloading songs on Suno using your own logged-in Chrome session.",
+  "type": "module",
+  "main": "src/cli.js",
+  "bin": {
+    "suno-automation": "src/cli.js"
+  },
+  "scripts": {
+    "login": "node src/cli.js login",
+    "generate": "node src/cli.js generate",
+    "download": "node src/cli.js download",
+    "list": "node src/cli.js list"
+  },
+  "dependencies": {
+    "commander": "^12.1.0",
+    "dotenv": "^16.4.5",
+    "playwright": "^1.47.0"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT"
+}
