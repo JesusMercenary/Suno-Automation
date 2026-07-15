@@ -4,15 +4,42 @@ on:
   push:
     branches:
       - main
+    paths:
+      - "album/manifest.json"
+      - "scripts/generate_album.py"
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "Space-separated track numbers/ids to generate (leave blank for the whole album)"
+        required: false
+        default: ""
 
 jobs:
   generate-music:
     runs-on: ubuntu-latest
     steps:
     - name: Checkout code
-      uses: actions/checkout@v2
+      uses: actions/checkout@v4
 
-    - name: Run automation script
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+
+    - name: Install dependencies
+      run: pip install -r scripts/requirements.txt
+
+    - name: Run Suno generation pipeline
+      env:
+        SUNO_API_BASE_URL: ${{ secrets.SUNO_API_BASE_URL }}
+        SUNO_COOKIE: ${{ secrets.SUNO_COOKIE }}
+        SUNO_MODEL: ${{ secrets.SUNO_MODEL }}
       run: |
-        echo "Starting Suno generation pipeline"
-        # Add your custom API script or command here to interact with Suno
+        python3 scripts/generate_album.py ${{ github.event.inputs.only && format('--only {0}', github.event.inputs.only) || '' }}
+
+    - name: Upload generated tracks
+      uses: actions/upload-artifact@v4
+      with:
+        name: merk-ghost-protocol
+        path: output/
+        if-no-files-found: warn
